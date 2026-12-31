@@ -97,7 +97,7 @@ h1, h2, h3 { font-family: var(--baslik); font-weight: 400; line-height: 1.04; le
 .meslek { position: sticky; top: 0; height: 100svh; min-height: 480px; display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; background: var(--zemin); color: var(--yazi); }
 .meslek > img { height: 100%; min-height: 0; width: auto; aspect-ratio: 4 / 5; max-width: 50vw; object-fit: cover; }
 .meslek-yan { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.meslek-yan video { flex: 1; display: block; width: 100%; min-height: 0; object-fit: cover; object-position: 50% 35%; }
+.meslek-yan video { flex: 1; display: block; width: 100%; min-height: 0; object-fit: cover; object-position: 50% 18%; }
 .meslek-yazi { flex: none; padding: clamp(18px, 3svh, 34px) 90px clamp(20px, 3.500svh, 40px) clamp(24px, 3vw, 52px); }
 .meslek h3 { font-size: clamp(34px, min(4.600vw, 9svh), 84px); line-height: 1; }
 .meslek p { max-width: 34em; margin-top: 10px; font-size: clamp(19px, 1.500vw, 25px); line-height: 1.4; text-wrap: pretty; }
