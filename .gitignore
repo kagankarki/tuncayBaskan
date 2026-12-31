@@ -1,0 +1,7 @@
+# Orijinaller bilgisayarda kalir, site assets/web kopyalarini kullanir
+assets/*.jpeg
+assets/*.jpg
+assets/*.mp4
+eski-tasarim/
+.claude/
+__pycache__/

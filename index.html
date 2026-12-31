@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baba, senin için</title>
+<meta name="description" content="Bir mektubun var.">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="theme-color" content="#f6dcab">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='28' height='20' rx='2' fill='%232b5c9b'/%3E%3Cpath d='M2 7l14 11L30 7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="kilitli">
+
+<!-- Açılış: zarf -->
+<div class="acilis" id="acilis">
+  <button class="zarf" id="zarf" aria-label="Zarfı aç">
+    <span class="z-arka"></span>
+    <span class="z-mektup"><b>İyi ki doğdun</b></span>
+    <span class="z-on"></span>
+    <span class="z-kapak"></span>
+    <span class="z-muhur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C2 13 4 5 8.500 5 10.500 5 12 7 12 8c0-1 1.500-3 3.500-3C20 5 22 13 12 20z" fill="currentColor"/></svg></span>
+  </button>
+  <p><strong data-isim></strong><br>Bir mektubun var. Açmak için mühre dokun.</p>
+</div>
+
+<button id="sesBtn" aria-pressed="true" aria-label="Ses">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="acik" d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="kapali" d="M16.500 9.500l5 5m0-5l-5 5"/></svg>
+</button>
+
+<div id="site" inert>
+  <header class="ust">
+    <a class="logo" href="#bas" data-isim></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menü</button>
+    <nav id="menu" aria-label="Bölümler">
+      <a href="#mektup">Mektup</a><a href="#anilar">Anılar</a><a href="#album">Albüm</a><a href="#hediye">Hediye</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="giris" id="bas">
+      <img class="giris-foto" src="assets/web/cocukluk.webp" width="1000" height="1250" alt="Babamız, gün batımında iki küçük çocuğuna sarılmış">
+      <div class="giris-yazi">
+        <h1>İyi ki doğdun baba</h1>
+        <p>İçeride bir mektup, birkaç kanıt fotoğrafı ve bir hediye var.</p>
+        <a class="btn acik-btn" href="#mektup">Mektubu oku</a>
+      </div>
+    </section>
+
+    <section class="mektup" id="mektup" aria-label="Mektup"><div id="mektupIc"></div></section>
+
+    <section class="anilar" id="anilar">
+      <div class="bolum-bas">
+        <h2>Anılar</h2>
+        <p>Babalığın yanında yürüttüğü diğer görevler. Hepsi fotoğrafla belgelenmiştir.</p>
+      </div>
+      <div id="meslekler"></div>
+    </section>
+
+    <section class="album" id="album">
+      <div class="bolum-bas">
+        <h2>En sevdiğimiz hali</h2>
+        <p class="hoca">Gazi Tıp’tan Tuncay Hoca</p>
+      </div>
+      <div class="album-izgara">
+        <img src="assets/web/kahkaha.webp" alt="Babamız kırmızı tişörtüyle kahkaha atıyor" loading="lazy">
+        <img src="assets/web/sofra.webp" alt="Babamız sofrada, yanında genç bir adam" loading="lazy">
+        <img src="assets/web/selfie.webp" alt="Babamız genç bir kadınla özçekimde" loading="lazy">
+        <img src="assets/web/gece.webp" alt="Babamız gece, ışıkların altında gülümsüyor" loading="lazy">
+      </div>
+    </section>
+
+    <section class="hediye" id="hediye">
+      <figure>
+        <div class="urun-gorsel" role="img" aria-label="Babanın kucağındaki iki çocuk"></div>
+        <figcaption id="gorselNotu"></figcaption>
+      </figure>
+      <div class="urun">
+        <h2 id="urunAd"></h2>
+        <p id="urunAciklama"></p>
+        <dl id="ozellikler"></dl>
+        <p class="urun-soru" id="urunSoru"></p>
+        <div class="secim">
+          <button class="btn" id="kabulBtn">Kabul edildi</button>
+          <span class="yer"><button class="btn cizgili" id="dusunBtn"></button></span>
+        </div>
+      </div>
+    </section>
+
+    <div id="final" tabindex="-1" hidden>
+      <section class="final" aria-label="Final">
+        <h2 id="buyuk"></h2>
+        <p id="finalAlt"></p>
+        <p class="final-imza" id="finalImza"></p>
+        <a class="btn" href="#sarki" id="asagiBtn"></a>
+      </section>
+      <section class="sarki" id="sarki">
+        <div class="sarki-sol">
+          <div class="plak-kap">
+            <div class="plak" aria-hidden="true"></div>
+            <div class="kapak"><img id="kapakFoto" alt="Albüm kapağı: babamız gülüyor"><p><b id="kapakAd"></b><span id="kapakKim"></span></p></div>
+          </div>
+          <div class="sarki-btn">
+            <button class="btn" id="calBtn">Şarkıyı durdur</button>
+            <button class="btn sade" id="bastanBtn">Baştan çal</button>
+            <a class="btn sade" href="assets/web/iyi-ki-dogdun.mp4" download="Iyi ki dogdun baba.mp4">Telefona indir</a>
+          </div>
+        </div>
+        <div class="sarki-sag">
+          <h2 id="sarkiBaslik"></h2>
+          <p id="sarkiAciklama"></p>
+          <div class="sozler" id="sozler" tabindex="0" role="region" aria-label="Şarkı sözleri"></div>
+          <button class="btn sade" id="basaBtn">En başa dön</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<canvas id="konfeti" aria-hidden="true"></canvas>
+<script src="ayarlar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
