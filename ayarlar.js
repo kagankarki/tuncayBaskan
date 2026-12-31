@@ -22,6 +22,7 @@ window.AYARLAR = {
     { foto: "assets/web/magara.webp",   animasyon: "assets/web/anim-kasif.mp4", zemin: "#2a1510", yazi: "#ffc48a", unvan: "Mağara kâşifi",   not: "Kilometrelerce yer altını inceledi. Kafasının arkasındaki eli fark etmedi." },
     { foto: "assets/web/ayna.webp",     animasyon: "assets/web/anim-model.mp4", zemin: "#98142d", yazi: "#ffffff", unvan: "Fotomodel",       not: "Kameraya bakması söylendi. Kendi bildiği yere baktı." },
     { foto: "assets/web/kral.webp",     animasyon: "assets/web/anim-kral.mp4", zemin: "#cfe3f1", yazi: "#1a1613", unvan: "Kral",            not: "Tahtı koltuk, hazinesi bilgisayarı ve siyah kablolu kulaklığı. Gizli gücü: duymuyormuş gibi yapıp duymak." },
+    { foto: "assets/web/omuz.webp",     animasyon: "assets/web/anim-sofor.mp4", zemin: "#f3d9ab", yazi: "#1a1613", unvan: "Özel şoför",      not: "Taksimetreyi hiç açmadı. Dünyanın en güzel manzarası onun omzundaydı." },
   ],
 
   hediye: {

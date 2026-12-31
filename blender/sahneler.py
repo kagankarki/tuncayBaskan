@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from karakter import *
 
 S, T, P = math.sin, math.tau, math.pi
-KARE = dict(ajan=100, mudur=64, kaptan=80, kasif=92, model=84, kral=116)
+KARE = dict(ajan=100, mudur=64, kaptan=80, kasif=92, model=84, kral=116, sofor=80)
 
 
 def gec(t, a, b):
@@ -316,6 +316,130 @@ def kral():
         sinsi = tepe(t, .71, .76, .92, .97)
         b.yuz((-.78 * kay + .55 * sinsi, -.30 * (1 - kay) * (1 - sinsi) + .05), kirpma(t, .10, .42, .69, .98), (.1 + .6 * kay + .7 * sinsi, .1 + .2 * kay), uykulu=.15)
         ei.data.energy = 26 + 5 * S(T * 6 * t)
+    return poz
+
+
+def ekose():
+    m = mat('Ekose', '#b9606c', .85)
+    t = m.node_tree; L = t.links.new; son = None
+    c = t.nodes.new('ShaderNodeTexCoord')
+    for yon in ('X', 'Z'):
+        w = t.nodes.new('ShaderNodeTexWave'); w.bands_direction = yon; w.inputs['Scale'].default_value = 2.3
+        L(c.outputs['Object'], w.inputs['Vector'])
+        g = t.nodes.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .80; L(w.outputs['Fac'], g.inputs[0])
+        x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; k = t.nodes.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = .6
+        L(g.outputs[0], k.inputs[0]); L(k.outputs[0], x.inputs[0])
+        if son: L(son, x.inputs[6])
+        else: x.inputs[6].default_value = (*hex3('#b9606c'), 1)
+        x.inputs[7].default_value = (*hex3('#f3dcd8'), 1); son = x.outputs[2]
+    L(son, t.nodes['Principled BSDF'].inputs['Base Color'])
+    return m
+
+
+def cocuk_yap(ust):
+    """Omuzda oturan küçük çocuk."""
+    ten = mat('CTen', '#e8b592', .5, sss=.12); sac = mat('CSac', '#2a1c16', .7); gom = ekose(); kot = mat('Kot', '#7fa6c4', .85); siyah = mat('Bebek', '')
+    c = bos('Cocuk', (0, .55, .12), ust)
+    kaynastir('CGovde', [kure('c', (0, .05, 1.0), (.62, .46, .75)), kure('c', (0, .05, .35), (.58, .50, .55)), kure('c', (.40, .05, 1.38), .26), kure('c', (-.40, .05, 1.38), .26)], .035, 14, gom, c)
+    for s in (1, -1):
+        kutu('CYaka', (s * .15, -.30, 1.66), (.26, .05, .16), gom, c, .02, (-.4, s * .4, s * .3))
+        boru('CBacak', [(s * .32, .15, .10), (s * .80, -.05, -.85), (s * .86, -.75, -1.38), (s * .70, -1.38, -1.75), (s * .64, -1.42, -2.45)], .25, kot, c)
+        kure('CAyak', (s * .64, -1.55, -2.72), (.19, .32, .17), mat('Beyaz', '#f4f3f0', .7), c)
+    b = bos('CBas', (0, .02, 1.72), c)
+    kaynastir('CKafa', [kure('c', (0, 0, .70), (.70, .68, .70)), kure('c', (0, -.10, .46), (.60, .56, .46)), kure('c', (0, -.67, .52), (.085, .09, .075)),
+                        kure('c', (.70, .05, .55), (.09, .15, .19)), kure('c', (-.70, .05, .55), (.09, .15, .19)), silindir('c', (0, .04, -.25), (0, .04, .3), .24, .24, pah=0)], .028, 8, ten, b)
+    h = kure('CSac', (0, .07, .80), (.76, .75, .71), sac, b, 64)
+    import bmesh
+    g = bmesh.new(); g.from_mesh(h.data)
+    # kâkül çizgisi: önde alında, yanlarda kulağın üstünde biter
+    bmesh.ops.delete(g, geom=[v for v in g.verts if v.co.z < (.20 + .05 * math.sin(v.co.x * 9) if v.co.y < -.18 else -.10 - .35 * yumusak(0, .5, v.co.y))], context='VERTS')
+    g.to_mesh(h.data); g.free()
+    k = h.modifiers.new('k', 'SOLIDIFY'); k.thickness = .06; k.offset = -1
+    goz = []
+    for s in (1, -1):
+        e = bos('CGoz', (s * .25, -.575, .66), b)
+        kure('g', (0, 0, 0), (.115, .07, .135), mat('GozAk', ''), e); kure('g', (0, -.045, 0), (.078, .04, .092), siyah, e); kure('g', (.028, -.083, .038), .018, mat('Parilti', ''), e)
+        boru('CKas', [(s * .13, -.665, .87), (s * .25, -.65, .90), (s * .37, -.59, .87)], .022, sac, b, [.6, 1, .5])
+        kure('CYanak', (s * .37, -.52, .43), (.10, .05, .07), mat('Yanak', '#e2937c', .6), b)
+        goz.append(e)
+    boru('CAgiz', [(-.19, -.60, .335), (-.10, -.645, .275), (0, -.66, .255), (.10, -.645, .275), (.19, -.60, .335)], .024, mat('CDudak', '#8e3a36', .6), b, [.5, 1, 1.1, 1, .5])
+    kol = []
+    for s in (1, -1):
+        o = bos('CKol', (s * .50, .03, 1.42), c)
+        silindir('CK', (0, 0, 0), (0, 0, .78), .20, .15, gom, o); kure('CK', (0, 0, 0), .20, gom, o)
+        kure('CEl', (0, 0, .93), (.14, .10, .17), ten, o)
+        for i in range(4):
+            silindir('CP', ((i - 1.5) * .065, 0, 1.0), ((i - 1.5) * .11, 0, 1.20), .036, .03, ten, o)
+        silindir('CP', (-s * .10, 0, .92), (-s * .24, 0, 1.02), .038, .032, ten, o)
+        kol.append(o)
+    return c, b, goz, kol
+
+
+def sofor():
+    b = Baba(); beyaz = kumas('Beyaz', '#f4f3f0')
+    govde_yap(beyaz, b.gov); bisiklet_yaka(beyaz, b.gov)
+    # gençlik: saç koyu, sakal gölgesi hafif
+    for n in mat('Sac', '').node_tree.nodes:
+        if n.type == 'VALTORGB':
+            n.color_ramp.elements[0].color = (*hex3('#14100e'), 1); n.color_ramp.elements[1].color = (*hex3('#43362f'), 1)
+    d = b.y['kafa'].data.color_attributes['renk'].data; ten = V(hex3('#d79c77'))
+    for q in d:
+        r = V(q.color[:3])
+        if r.x - r.z < .22:
+            q.color = (*r.lerp(ten, .55), 1)
+    c, cb, cgoz, ckol = cocuk_yap(b.kok)
+    fon('#f0cf9f', y=8, taban=-7); ortam('#ffe6c4', .45)
+    p = mat('FonM', '').node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value = (*hex3('#ffd9a6'), 1); p.inputs['Emission Strength'].default_value = .42
+    for x in (-5.4, 5.4):
+        kutu('Cim', (x, 4.2, -5.3), (7.2, 6, 3.2), mat('Cim', '#4d6b34', .95), pah=.3)
+    alan('A', (-5, -7, 5), (0, 0, 0), 900, 4, '#ffe9cf'); alan('B', (5, -5, 1), (0, 0, 0), 240, 4, '#ffd9c4'); alan('C', (3, 4, 6), (0, 0, 1), 700, 2.5, '#ffc88a')
+    random.seed(11)
+    for i in range(34):   # arka ağaçlar
+        kure('Agac', (random.uniform(-8.5, 8.5), random.uniform(5.2, 6.6), random.uniform(-2.6, -.2)), random.uniform(.8, 1.5), mat('Agac' + str(i % 2), ('#2f4327', '#3b5230')[i % 2], .95), dilim=32)
+    cicek = []
+    for sira, (y, z, renkler) in enumerate([(4.0, -2.0, ('#f2d44a', '#f7e58c')), (2.9, -2.9, ('#b3202f', '#d63a45')), (.9, -3.6, ('#f3b9c4', '#fbe0e2'))]):
+        for yan in (-1, 1):
+            for i in range(16):
+                x = yan * random.uniform(1.9 + (.5 if sira == 2 else 0), 6.6)
+                o = bos('Cicek', (x, y + random.uniform(-.4, .4), z + random.uniform(-.35, .45)))
+                kure('Yaprak', (0, .1, -.35), (.5, .4, .5), mat('Agac0', ''), o, 12)
+                for j in range(5):
+                    a = T * j / 5
+                    kure('Gul', (S(a) * .22, -.25, math.cos(a) * .20 + random.uniform(-.05, .05)), random.uniform(.11, .17), mat('Gul' + renkler[j % 2], renkler[j % 2], .7), o, 12)
+                cicek.append((o, random.uniform(0, T)))
+    dir_ = mat('Direk', '#eef0ee', .4)
+    for x, y in ((-3.3, 2.2), (-2.1, 4.6)):
+        silindir('Direk', (x, y, -6), (x, y, 1.9), .07, m=dir_)
+        for dx, dz in ((-.42, 2.05), (.42, 2.05), (0, 2.5)):
+            silindir('DirekK', (x, y, 1.75), (x + dx, y, dz), .04, m=dir_); kure('Kure', (x + dx, y, dz + .15), .32, mat('Kure', '#fff3dc', .3, isik=.7))
+    yap = [(bos('Petal', (0, 0, 0)), random.uniform(-3.8, 3.8), random.uniform(-3, 1), random.random()) for _ in range(12)]
+    for o, *_ in yap:
+        kure('p', (0, 0, 0), (.09, .02, .06), mat('Gul#f3b9c4', ''), o, 10)
+    sag = Kol(1, b.gov, el_yap('ElS', 'yumruk', -1), beyaz, kisa=True); sol = Kol(-1, b.gov, el_yap('ElL', 'yumruk', 1), beyaz, kisa=True)
+    kamera((0, -14.2, .3), (0, 0, .12), 47)
+
+    def poz(t):
+        a = T * 4 * t   # yürüyüş: dört adım
+        b.kok.location = (.12 * S(a / 2), 0, .10 * abs(S(a / 2)))
+        b.kok.rotation_euler = (0, .035 * S(a / 2), .05 * S(a / 2))
+        c.location.z = .12 + .07 * abs(S(a / 2 - .35)); c.rotation_euler = (.03 * S(a), -.045 * S(a / 2), 0)
+        for k, s in ((sag, 1), (sol, -1)):   # ayak bileklerini tutar
+            k.git((s * .86, -.86, -2.74), (s, .35, -.35), (-s, .25, 0), (-s * .25, -.55, .8))
+        sal = S(T * 6 * t)
+        ckol[0].rotation_euler = (-.10, .62 + .36 * sal, 0)
+        ckol[1].rotation_euler = (-.10, -.75 - .20 * S(T * 4 * t + 1), 0)
+        cb.rotation_euler = (.05, .07 * S(a / 2 + .5), .16 * S(T * t))
+        kp = kirpma(t, .22, .70, g=.02)
+        for e in cgoz:
+            e.scale.z = 1 - .9 * kp
+        yukari = tepe(t, .42, .52, .74, .84)   # baba yukarı, çocuğa bakar
+        b.don(.12 * S(T * t) * (1 - yukari), -.13 * yukari, .03 * S(a / 2))
+        b.yuz((.1 * S(T * t), .32 * yukari), kirpma(t, .12, .38, .90), (.25 + .5 * yukari,) * 2)
+        for o, f in cicek:
+            o.rotation_euler.y = .06 * S(T * t + f)
+        for o, x, y, f in yap:
+            p = (f + t) % 1
+            o.location = (x + .5 * S(T * (p + f)), y, 4.6 - 9 * p); o.rotation_euler = (T * p * 2, T * p, f * 6)
     return poz
 
 

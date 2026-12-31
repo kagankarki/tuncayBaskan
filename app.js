@@ -72,7 +72,7 @@ const parti = (() => {
   const renk = ["#a03a4e", "#2b5c9b", "#ffffff", "#f3c06b", "#e8909f", "#6f8a55"], kalpRenk = ["#a03a4e", "#e8909f", "#cf4a63", "#fff"];
   const kalp = new Path2D("M0 9C-17-3-10-14-4-12-1.500-11 0-8 0-7 0-8 1.500-11 4-12 10-14 17-3 0 9z");
   let P = [], calisiyor = false, onceki = 0, W, H, D;
-  const boyut = () => { D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; };
+  const boyut = () => { D = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; };
   addEventListener("resize", boyut); boyut();
   const kare = z => {
     const dt = Math.min((z - onceki) / 16.7, 3); onceki = z;
@@ -94,10 +94,10 @@ const parti = (() => {
   const tane = (px, py, vx, vy, tip) => ({ x: px, y: py, vx, vy, tip, g: tip === "kalp" ? .07 : .16, surt: .965, sal: rast(.2, 1.1), a: rast(0, 6), va: rast(-.15, .15), f: rast(0, 6), b: tip === "kalp" ? rast(12, 26) : tip === "ha" ? rast(11, 20) : rast(9, 16), omur: rast(130, 260), c: (tip === "kalp" ? kalpRenk : tip === "ha" ? ["#16265c", "#dc2f3c", "#fff"] : renk)[Math.floor(Math.random() * (tip === "kalp" ? 4 : tip === "ha" ? 3 : 6))] });
   return {
     patlat(px, py, n = 100, guc = 17, tipler = ["kagit", "kagit", "kalp"]) {
-      if (sakin) n = Math.ceil(n / 5);
+      if (sakin) n = Math.ceil(n / 5); else if (innerWidth < 700) n = Math.ceil(n * .6);
       ekle(Array.from({ length: n }, () => { const a = rast(0, Math.PI * 2), g = rast(.2, 1) * guc; return tane(px, py, Math.cos(a) * g, Math.sin(a) * g - guc * .45, tipler[Math.floor(Math.random() * tipler.length)]); }));
     },
-    yagdir(n = 60) { if (sakin) n = 10; ekle(Array.from({ length: n }, () => tane(rast(0, W), rast(-H * .6, -20), 0, rast(1, 4), Math.random() < .45 ? "kalp" : "kagit"))); },
+    yagdir(n = 60) { if (sakin) n = 10; else if (innerWidth < 700) n = Math.ceil(n * .6); ekle(Array.from({ length: n }, () => tane(rast(0, W), rast(-H * .6, -20), 0, rast(1, 4), Math.random() < .45 ? "kalp" : "kagit"))); },
   };
 })();
 
@@ -117,16 +117,39 @@ const videolar = [];
 A.meslekler.forEach(m => {
   const k = el("article", "meslek"), im = el("img"), y = el("div", "meslek-yan"), v = el("video"), t = el("div", "meslek-yazi");
   k.style.setProperty("--zemin", m.zemin); k.style.setProperty("--yazi", m.yazi);
-  im.src = m.foto; im.alt = "";
+  im.loading = "lazy"; im.decoding = "async"; im.src = m.foto; im.alt = "";
   v.muted = v.loop = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
   v.preload = "none"; v.poster = m.animasyon.replace(".mp4", ".webp"); v.src = m.animasyon;
   v.setAttribute("aria-hidden", "true"); videolar.push(v);
   t.append(el("h3", "", m.unvan), el("p", "", m.not)); y.append(v, t); k.append(im, y); $("meslekler").append(k);
 });
-// Yalnızca ekrandaki animasyon oynar
-if (!sakin) {
-  const g = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { rootMargin: "25% 0px" });
-  videolar.forEach(v => g.observe(v));
+// Sayfalar üst üste bindiği için alttakiler de "görünür" sayılır; telefon bu kadar videoyu
+// birden kaldıramaz. Yalnızca en üstteki oynar, her gelişte baştan başlar, sıradaki hazırlanır.
+if (!sakin && videolar.length) {
+  const sayfalar = [...document.querySelectorAll(".meslek")];
+  let aktif = -1, bekliyor = false;
+  const hazirla = v => { if (v && v.preload !== "auto") { v.preload = "auto"; v.load(); } };
+  const oynat = v => v.play().catch(() => {});
+  const sec = () => {
+    bekliyor = false;
+    const h = innerHeight, kap = $("meslekler").getBoundingClientRect();
+    if (kap.top < h * 2.5 && kap.bottom > 0) hazirla(videolar[0]);
+    let yeni = -1;
+    if (kap.bottom > h * .3) sayfalar.forEach((s, i) => { if (s.getBoundingClientRect().top < h * .4) yeni = i; });
+    if (yeni === aktif) return;
+    videolar[aktif]?.pause();
+    aktif = yeni;
+    const v = videolar[aktif];
+    if (!v) return;
+    hazirla(v); if (v.currentTime > .05) v.currentTime = 0;
+    oynat(v); hazirla(videolar[aktif + 1]);
+  };
+  const iste = () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(sec); } };
+  addEventListener("scroll", iste, { passive: true }); addEventListener("resize", iste); sec();
+  // Düşük güç modunda telefon kendiliğinden oynatmaz: ilk dokunuşta yeniden dene
+  const uyandir = () => { const v = videolar[aktif]; if (v?.paused) oynat(v); };
+  addEventListener("touchend", uyandir, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) videolar[aktif]?.pause(); else uyandir(); });
 }
 
 $("urunAd").textContent = A.hediye.ad;
@@ -206,7 +229,7 @@ else {
   addEventListener("resize", oku); oku();
 }
 
-/* ---------- Son meslek (Kral) görününce kutlama ---------- */
+/* ---------- Son anı (omuzdaki fotoğraf) görününce kutlama ---------- */
 const sonMeslek = $("meslekler").lastElementChild;
 if (sonMeslek) new IntersectionObserver(([g], o) => {
   if (!g.isIntersecting || !acildi) return;
